@@ -13,6 +13,7 @@
 //!
 //! usage: croisette-bench flow|idle --port P --broker-pid PID [--pubs N] [--subs N] [--rate R]
 //!        [--secs S] [--payload B] [--filter F] [--threads T] [--qos Q] [--conns N] [--tls CA_FILE]
+//!        [--host IPV4 (default 127.0.0.1; the /proc figures are only meaningful on the broker's host)]
 
 use std::collections::HashMap;
 use std::net::SocketAddr;
@@ -336,7 +337,8 @@ fn main() {
         let pem = std::fs::read(ca).expect("--tls CA file");
         TLS.set(croisette::client::tls_config(&pem).expect("CA certificates")).ok();
     }
-    let addr = SocketAddr::from(([127, 0, 0, 1], port));
+    let host: std::net::Ipv4Addr = args.string("host", "127.0.0.1").parse().expect("--host IPV4");
+    let addr = SocketAddr::from((host, port));
     now_ns();
     match args.scenario.as_str() {
         "flow" => flow(&args, addr, pid),
